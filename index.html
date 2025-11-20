@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Portal Loader</title>
+<link id="appIcon" rel="icon" href="default.png">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:Arial,sans-serif;
+    background:#0c0f17;
+    color:#eee;
+    height:100vh;
+    display:flex;
+}
+
+/* STAGE 1: Setup */
+#setup{
+    margin:auto;
+    width:400px;
+    background:#11141f;
+    padding:24px;
+    border:1px solid #1f2333;
+    border-radius:8px;
+}
+#setup h1{text-align:center;margin-bottom:20px;color:#6af}
+#setup input{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    background:#1a1f2e;
+    border:1px solid #262c44;
+    border-radius:6px;
+    color:#eee;
+}
+#setup button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:#2a3350;
+    border:1px solid #334066;
+    color:#eee;
+    border-radius:6px;
+    cursor:pointer;
+}
+#setup button.small{
+    width:auto;
+    padding:8px 10px;
+    margin-right:6px;
+    margin-top:6px;
+}
+.sectionTitle{margin-top:20px;margin-bottom:10px;color:#6af;font-size:16px}
+p.about{font-size:14px;color:#ccc;margin-top:10px}
+
+/* STAGE 2: Main App */
+#app{
+    display:none;
+    width:100%;
+    height:100%;
+    flex-direction:row;
+}
+
+#nav{
+    width:230px;
+    background:#11141f;
+    border-right:1px solid #1f2333;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+#nav h2{color:#6af;margin-bottom:10px}
+.navItem{
+    padding:10px 14px;
+    background:#1a1f2e;
+    border:1px solid #262c44;
+    border-radius:6px;
+    cursor:pointer;
+}
+.navItem:hover{background:#21283d}
+
+#content{flex:1;padding:30px}
+</style>
+</head>
+<body>
+
+<!-- Setup Screen -->
+<div id="setup">
+    <h1>Loader Setup</h1>
+
+    <input id="urlInput" placeholder="https://example.com">
+
+    <div class="sectionTitle">Appearance</div>
+    <button class="small" onclick="setClassroom()">Google Classroom</button>
+    <button class="small" onclick="setTeams()">Microsoft Teams</button>
+
+    <div class="sectionTitle">Open Settings</div>
+    <button class="small" onclick="setOpenHere()">Open in current window</button>
+    <button class="small" onclick="setOpenBlank()">Open in about:blank</button>
+
+    <div class="sectionTitle">About</div>
+    <p class="about">
+        This loader allows you to open any URL in the current window or a new about:blank tab. 
+        You can set the page appearance to Google Classroom or Microsoft Teams, 
+        which updates the favicon and title. After setup, click "Continue" to access the main interface.
+    </p>
+
+    <button onclick="enterApp()">Continue</button>
+</div>
+
+<!-- Main App -->
+<div id="app">
+    <div id="nav">
+        <h2>Navigator</h2>
+        <div class="navItem" onclick="switchPage('home')">Home</div>
+        <div class="navItem" onclick="switchPage('games')">Games</div>
+        <div class="navItem" onclick="switchPage('apps')">Apps</div>
+    </div>
+
+    <div id="content"></div>
+</div>
+
+<script>
+// Icon URLs
+const classroomIcon = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Google_Classroom_Logo.svg/2372px-Google_Classroom_Logo.svg.png";
+const teamsIcon = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYp0n2NpMJzQF9fmqwX5HvfB8myDb_HdPZeg&s";
+
+// Open mode: "here" or "blank"
+let openMode = "here";
+
+// Appearance functions
+function setClassroom(){ 
+    document.title = "Classes"; 
+    document.getElementById("appIcon").href = classroomIcon; 
+}
+function setTeams(){ 
+    document.title = "Microsoft Teams"; 
+    document.getElementById("appIcon").href = teamsIcon; 
+}
+
+// Open mode functions
+function setOpenHere(){ openMode="here"; }
+function setOpenBlank(){ openMode="blank"; }
+
+// Enter main interface
+function enterApp(){
+    document.getElementById("setup").style.display="none";
+    document.getElementById("app").style.display="flex";
+    switchPage("home");
+}
+
+// Page system
+function page_home(){
+    const url = document.getElementById('urlInput').value || "None";
+    return `
+        <h1>Loader</h1>
+        <p>Loaded URL:</p>
+        <p style="word-break:break-all">${url}</p>
+
+        <div class="sectionTitle">Open</div>
+        <button class="small" onclick="openPage()">${openMode==="here"?"Open Here":"Open about:blank"}</button>
+    `;
+}
+
+function page_games(){ return `<h1>Games</h1><p>Links or buttons can be added here.</p>`; }
+function page_apps(){ return `<h1>Apps</h1><p>Links or buttons can be added here.</p>`; }
+
+function switchPage(p){
+    const c = document.getElementById("content");
+    if(p==="home") c.innerHTML = page_home();
+    if(p==="games") c.innerHTML = page_games();
+    if(p==="apps") c.innerHTML = page_apps();
+}
+
+// Open URL
+function openPage(){
+    const u = document.getElementById('urlInput').value;
+    if(!u) return;
+    if(openMode==="here") location.href=u;
+    else openBlank(u);
+}
+
+function openBlank(u){
+    const w = window.open("about:blank","_blank");
+    w.document.write(`<iframe src="${u}" style="width:100%;height:100%;border:0;"></iframe>`);
+    w.document.title = document.title;
+    const icon = w.document.createElement("link");
+    icon.rel = "icon";
+    icon.href = document.getElementById("appIcon").href;
+    w.document.head.appendChild(icon);
+}
+</script>
+
+</body>
+</html>
