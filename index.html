@@ -4,83 +4,30 @@
 <meta charset="UTF-8">
 <title>Portal Loader</title>
 <link id="appIcon" rel="icon" href="default.png">
-
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{
-    font-family:Arial,sans-serif;
-    background:#0c0f17;
-    color:#eee;
-    height:100vh;
-    display:flex;
-}
+body{font-family:Arial,sans-serif;background:#0c0f17;color:#eee;height:100vh;display:flex;}
 
-/* STAGE 1: Setup */
+/* Stage 1 Setup */
 #setup{
-    margin:auto;
-    width:400px;
-    background:#11141f;
-    padding:24px;
-    border:1px solid #1f2333;
-    border-radius:8px;
+    margin:auto;width:400px;background:#11141f;padding:24px;border:1px solid #1f2333;border-radius:8px;
 }
 #setup h1{text-align:center;margin-bottom:20px;color:#6af}
-#setup input{
-    width:100%;
-    padding:10px;
-    margin-top:10px;
-    background:#1a1f2e;
-    border:1px solid #262c44;
-    border-radius:6px;
-    color:#eee;
-}
-#setup button{
-    width:100%;
-    padding:12px;
-    margin-top:10px;
-    background:#2a3350;
-    border:1px solid #334066;
-    color:#eee;
-    border-radius:6px;
-    cursor:pointer;
-}
-#setup button.small{
-    width:auto;
-    padding:8px 10px;
-    margin-right:6px;
-    margin-top:6px;
-}
+#setup input{width:100%;padding:10px;margin-top:10px;background:#1a1f2e;border:1px solid #262c44;border-radius:6px;color:#eee;}
+#setup button{width:100%;padding:12px;margin-top:10px;background:#2a3350;border:1px solid #334066;color:#eee;border-radius:6px;cursor:pointer;}
+#setup button.small{width:auto;padding:8px 10px;margin-right:6px;margin-top:6px;}
 .sectionTitle{margin-top:20px;margin-bottom:10px;color:#6af;font-size:16px}
 p.about{font-size:14px;color:#ccc;margin-top:10px}
 
-/* STAGE 2: Main App */
-#app{
-    display:none;
-    width:100%;
-    height:100%;
-    flex-direction:row;
-}
-
-#nav{
-    width:230px;
-    background:#11141f;
-    border-right:1px solid #1f2333;
-    padding:20px;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-}
+/* Stage 2 Main App */
+#app{display:none;width:100%;height:100%;flex-direction:row;}
+#nav{width:230px;background:#11141f;border-right:1px solid #1f2333;padding:20px;display:flex;flex-direction:column;gap:12px;}
 #nav h2{color:#6af;margin-bottom:10px}
-.navItem{
-    padding:10px 14px;
-    background:#1a1f2e;
-    border:1px solid #262c44;
-    border-radius:6px;
-    cursor:pointer;
-}
+.navItem{padding:10px 14px;background:#1a1f2e;border:1px solid #262c44;border-radius:6px;cursor:pointer;}
 .navItem:hover{background:#21283d}
-
-#content{flex:1;padding:30px}
+#content{flex:1;padding:20px;display:flex;flex-direction:column;}
+iframe#loaderFrame{flex:1;border:0;border-radius:6px;width:100%;height:100%;}
+button.panic{position:absolute;top:10px;right:10px;padding:8px 12px;background:#ff4c4c;border:none;color:#fff;border-radius:6px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -97,13 +44,11 @@ p.about{font-size:14px;color:#ccc;margin-top:10px}
 
     <div class="sectionTitle">Open Settings</div>
     <button class="small" onclick="setOpenHere()">Open in current window</button>
-    <button class="small" onclick="setOpenBlank()">Open in about:blank</button>
+    <button class="small" onclick="setOpenLoader()">Open in Loader Tab</button>
 
     <div class="sectionTitle">About</div>
     <p class="about">
-        This loader allows you to open any URL in the current window or a new about:blank tab. 
-        You can set the page appearance to Google Classroom or Microsoft Teams, 
-        which updates the favicon and title. After setup, click "Continue" to access the main interface.
+        This loader allows you to open any URL in the current window or inside the loader tab with a Minecraft/Eaglercraft client iframe. You can set the appearance to Classroom or Teams and use the panic button to hide the client.
     </p>
 
     <button onclick="enterApp()">Continue</button>
@@ -116,20 +61,23 @@ p.about{font-size:14px;color:#ccc;margin-top:10px}
         <div class="navItem" onclick="switchPage('home')">Home</div>
         <div class="navItem" onclick="switchPage('games')">Games</div>
         <div class="navItem" onclick="switchPage('apps')">Apps</div>
+        <div class="navItem" onclick="switchPage('loader')">Loader</div>
     </div>
 
-    <div id="content"></div>
+    <div id="content">
+        <!-- Content inserted dynamically -->
+    </div>
 </div>
 
 <script>
-// Icon URLs
-const classroomIcon = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Google_Classroom_Logo.svg/2372px-Google_Classroom_Logo.svg.png";
-const teamsIcon = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYp0n2NpMJzQF9fmqwX5HvfB8myDb_HdPZeg&s";
+// ICONS
+const classroomIcon = "https://upload.wikimedia.org/wikipedia/commons/5/59/Google_Classroom_icon.png";
+const teamsIcon = "https://upload.wikimedia.org/wikipedia/commons/4/4e/Microsoft_Teams_Icon.png";
 
-// Open mode: "here" or "blank"
+// Open mode: "here", "loader"
 let openMode = "here";
 
-// Appearance functions
+// Appearance
 function setClassroom(){ 
     document.title = "Classes"; 
     document.getElementById("appIcon").href = classroomIcon; 
@@ -139,56 +87,66 @@ function setTeams(){
     document.getElementById("appIcon").href = teamsIcon; 
 }
 
-// Open mode functions
+// Open mode
 function setOpenHere(){ openMode="here"; }
-function setOpenBlank(){ openMode="blank"; }
+function setOpenLoader(){ openMode="loader"; }
 
-// Enter main interface
+// Enter main UI
 function enterApp(){
     document.getElementById("setup").style.display="none";
     document.getElementById("app").style.display="flex";
     switchPage("home");
 }
 
-// Page system
+// Pages
 function page_home(){
     const url = document.getElementById('urlInput').value || "None";
     return `
         <h1>Loader</h1>
-        <p>Loaded URL:</p>
-        <p style="word-break:break-all">${url}</p>
-
+        <p>URL: <span style="word-break:break-all">${url}</span></p>
         <div class="sectionTitle">Open</div>
-        <button class="small" onclick="openPage()">${openMode==="here"?"Open Here":"Open about:blank"}</button>
+        <button class="small" onclick="openPage()">${openMode==="here"?"Open Here":"Open in Loader Tab"}</button>
     `;
 }
 
-function page_games(){ return `<h1>Games</h1><p>Links or buttons can be added here.</p>`; }
-function page_apps(){ return `<h1>Apps</h1><p>Links or buttons can be added here.</p>`; }
+function page_games(){ return `<h1>Games</h1><p>Add links or buttons here.</p>`; }
+function page_apps(){ return `<h1>Apps</h1><p>Add apps or links here.</p>`; }
+
+function page_loader(){
+    const url = document.getElementById('urlInput').value || "https://example.com";
+    return `
+        <div style="position:relative;flex:1;display:flex;flex-direction:column;">
+            <button class="panic" onclick="panic()">PANIC</button>
+            <iframe id="loaderFrame" src="${url}"></iframe>
+        </div>
+    `;
+}
 
 function switchPage(p){
     const c = document.getElementById("content");
     if(p==="home") c.innerHTML = page_home();
     if(p==="games") c.innerHTML = page_games();
     if(p==="apps") c.innerHTML = page_apps();
+    if(p==="loader") c.innerHTML = page_loader();
 }
 
-// Open URL
+// Open page based on mode
 function openPage(){
     const u = document.getElementById('urlInput').value;
     if(!u) return;
     if(openMode==="here") location.href=u;
-    else openBlank(u);
+    else switchPage('loader');
 }
 
-function openBlank(u){
-    const w = window.open("about:blank","_blank");
-    w.document.write(`<iframe src="${u}" style="width:100%;height:100%;border:0;"></iframe>`);
-    w.document.title = document.title;
-    const icon = w.document.createElement("link");
-    icon.rel = "icon";
-    icon.href = document.getElementById("appIcon").href;
-    w.document.head.appendChild(icon);
+// Panic button: hide client and show Classroom/Teams
+function panic(){
+    const iframe = document.getElementById('loaderFrame');
+    if(!iframe) return;
+    // Replace iframe with Classroom or Teams page
+    const currentTitle = document.title.toLowerCase().includes("teams") ? "Microsoft Teams" : "Classes";
+    const panicURL = currentTitle === "Microsoft Teams" ? "https://teams.microsoft.com" : "https://classroom.google.com";
+    iframe.src = panicURL;
+    document.title = currentTitle;
 }
 </script>
 
